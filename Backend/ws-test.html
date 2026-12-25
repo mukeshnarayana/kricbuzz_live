@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Krikbuzz Live - WebSocket Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    .status { font-weight: 600; margin-bottom: 12px; }
+    pre { background: #111; color: #0f0; padding: 12px; border-radius: 8px; height: 420px; overflow-y: auto; font-size: 13px; }
+    button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>WebSocket Test (<code>ws://localhost:3000/ws?matchId=demo</code>)</h2>
+  <div class="status" id="status">Status: Disconnected</div>
+  <div>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <button onclick="document.getElementById('log').textContent = ''">Clear</button>
+  </div>
+  <pre id="log"></pre>
+
+  <script>
+    let ws;
+    const statusEl = document.getElementById('status');
+    const logEl = document.getElementById('log');
+
+    const log = (msg) => {
+      logEl.textContent += msg + '\n';
+      logEl.scrollTop = logEl.scrollHeight;
+    };
+
+    function connect() {
+      if (ws && ws.readyState === WebSocket.OPEN) return;
+      ws = new WebSocket('ws://localhost:3000/ws?matchId=demo');
+      ws.onopen = () => {
+        statusEl.textContent = 'Status: Connected';
+        log('--- Connected ---');
+      };
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(e.data);
+        if (msg.type === 'ball') {
+          log(`[Ball #${msg.seq}] ${msg.over}.${msg.ballInOver} | ${msg.batsman} vs ${msg.bowler} -> ${msg.runs} runs${msg.isWicket ? ' (WICKET!)' : ''} | Score: ${msg.scoreSnapshot?.runs}/${msg.scoreSnapshot?.wickets} (${msg.scoreSnapshot?.overs})`);
+        } else if (msg.type === 'commentary') {
+          log(`[Commentary #${msg.seq}] ${msg.commentary}`);
+        } else if (msg.type === 'chat') {
+          log(`[Chat] ${msg.userName}: ${msg.text}`);
+        } else if (msg.type === 'leaderboard') {
+          log(`[Leaderboard] Innings ${msg.innings} Over ${msg.scoredOver} scored! Runs: ${msg.actualRuns} (${msg.actualBucket})`);
+        } else if (msg.type === 'innings_summary') {
+          log(`[Innings ${msg.innings} Summary] ${msg.score} -> ${(msg.highlights || []).join(' | ')}`);
+        } else {
+          log(`[${msg.type || 'message'}] ${JSON.stringify(msg)}`);
+        }
+      };
+      ws.onerror = () => {
+        statusEl.textContent = 'Status: Error (is server running on port 3000?)';
+      };
+      ws.onclose = () => {
+        statusEl.textContent = 'Status: Disconnected';
+        log('--- Disconnected ---');
+      };
+    }
+
+    function disconnect() {
+      if (ws) ws.close();
+    }
+
+    connect();
+  </script>
+</body>
+</html>
