@@ -1,6 +1,6 @@
 const express = require('express');
 const { requireAuth } = require('../middlewares/auth');
-const { chatRateLimit } = require('../middlewares/chatratelimit');
+const { chatRateLimit } = require('../middlewares/ChatRateLimit');
 const { getChatHistory, sendChatMessage } = require('../Controllers/chat');
 
 const router = express.Router();
