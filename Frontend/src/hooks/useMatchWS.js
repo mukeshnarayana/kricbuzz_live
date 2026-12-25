@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { notifyWicket } from '../utils/notifications';
 
-const WS_URL = (import.meta.env.VITE_WS_URL || 'ws://localhost:3000').replace(/\/$/, '');
+const WS_URL = (import.meta.env.VITE_WS_URL || 'wss://kricbuzz-live.onrender.com').replace(/\/$/, '');
 
 export const useMatchWS = ({
   matchId = 'demo',

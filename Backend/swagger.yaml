@@ -4,6 +4,8 @@ info:
   version: 1.0.0
   description: API documentation for Krikbuzz Live backend services.
 servers:
+  - url: https://kricbuzz-live.onrender.com
+    description: Production server (Render)
   - url: http://localhost:3000
     description: Local development server
 
